@@ -1,0 +1,28 @@
+seed: 20261216
+splits:
+  train: [10000, 192]
+  dev: [20000, 36]
+  iid: [30000, 96]
+  ood: [40000, 96]
+agent:
+  turns: 12
+  action_tokens: 128
+  context: 4096
+  group: 4
+  prompts: 2
+  smoke: 3
+  steps: 20
+  timeout_s: 180
+  temperature: 0.8
+budget:
+  target: 4058737
+  max_batches: 32
+  schedule: constant
+  safety_steps: 100
+  # explicit constant optimizer schedule for RLVR
+adapter:
+  rank: 8
+  alpha: 16
+  targets: [q_proj, v_proj]
+  lr: 0.00001
+  max_grad_norm: 1.0

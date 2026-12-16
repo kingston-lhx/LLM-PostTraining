@@ -1,0 +1,14 @@
+tools:
+  - class_name: src.agent.tool.Inventory
+    config: {type: native}
+    tool_schema:
+      type: function
+      function:
+        name: inventory
+        description: "Lookup a product or calculate a bounded integer expression."
+        parameters:
+          type: object
+          properties:
+            op: {type: string, description: "lookup, calc or python (integer arithmetic subset)"}
+            value: {type: string, description: "Product ID or expression using +, -, *, //, %"}
+          required: [op, value]

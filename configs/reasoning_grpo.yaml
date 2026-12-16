@@ -1,0 +1,22 @@
+model:
+  base_path: models/Qwen3-1.7B
+  adapter_path: checkpoints/reasoning_sft/final
+  dtype: bfloat16
+
+data:
+  path: data/processed/deepscaler_grpo_debug.parquet
+
+rollout:
+  group_size: 4
+  max_new_tokens: 4096
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 0
+  seed: 42
+
+grpo:
+  clip_eps: 0.2
+  beta: 0.01
+
+output:
+  path: outputs/reasoning_grpo/rollout_deepscaler.jsonl

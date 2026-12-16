@@ -1,0 +1,38 @@
+model:
+  path: models/Qwen3-1.7B
+  max_length: 2048
+  dtype: bfloat16
+  attention: sdpa
+
+data:
+  train: data/processed/reasoning_sft_train.jsonl
+  validation: data/processed/reasoning_sft_val.jsonl
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  epochs: 1
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  logging_steps: 5
+  eval_steps: 50
+  save_steps: 50
+  seed: 42
+  output_dir: checkpoints/reasoning_sft
+  logging_dir: outputs/reasoning_sft/logs
