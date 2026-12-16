@@ -27,3 +27,9 @@ V1 规范化后筛选训练集无精确重复，训练与验证、SFT 与 RL、�
 ### 新实现验证边界
 
 tests/test_v2_model.py 在随机初始化的微型 Qwen3 上比较稀疏与全长 logits，确认位置 t−1 对应动作 t，梯度仅到适配器。tests/test_v2_update.py 在 CPU 合成概率表上验证工具和提示位无直接监督梯度。它们仍作为上下文参与注意力。这不构成真实 1.7B 训练验证。tests/test_v2_budget.py 回放首次预算边界。完整测试 75 项见 outputs/v2/check03/pytest.log。
+
+## 正式验收补充
+
+实际 GPU 训练已在上述 CPU 测试之后独立完成。evaluation/v2_agent_results.py 重放两次 3 步和两次 20 步共 368 条训练轨迹，核对 768 条测试轨迹、策略步、组内优势、环境与动作掩码。四份适配器均记录有限梯度与正的最大参数变化。CPU 的 evaluation/v2_merge_agent.py 对两个正式适配器执行安全合并，核对 56 个 q/v 权重张量与固定输入末位 logits。无逐次参数同步哈希的 V1 限制仍保留。
+
+evaluation/v2_accept.py 复核 E4/E5 配置、成本、首个越界条件、模型与逐题参数。合并后的第 14 层 q_proj 相对 SFT 分别有 240496 与 261237 个元素改变。冻结协议和数据 SHA-256 校验通过。证据为 outputs/v2/accepted/check.log、tests.log、exit，75 项测试通过。未将非零梯度或权重变化解释为能力增益。

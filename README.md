@@ -103,11 +103,11 @@ python -m evaluation.verify_delivery
 
 [阶段报告](FINAL_REPORT_V2.md) · [运行记录](PROJECT_STATUS_V2.md) · [源码审计](docs/V2_CODE_AUDIT.md) · [训练诊断](docs/V2_TRAINING_DIAGNOSIS.md) · [数学评测](docs/V2_RLVR_RESULTS.md) · [多工具任务](docs/V2_AGENT_RESULTS.md) · [资源估算](docs/V2_RESOURCES.md)
 
-V1 的 Inventory-RL-v2 是旧任务修正版，与本节仓储实验证据分开。V2 已复核 300 步日志、完成开发集校准和 AIME 2025 文本版补充评测。E4/E5 与 A3/A4 仅准备实现及配置，暂无训练结论。
+V1 的 Inventory-RL-v2 是旧任务修正版，与本节仓储实验证据分开。V2 已复核 300 步日志、完成开发集校准和 AIME 2025 文本版补充评测。A3/A4 和 E4/E5 均已完成正式训练、权重导出与冻结评测。
 
 ![开发集校准](docs/figures/v2/dev.png)
 
-开发集 36 题，Base 26 题成功、SFT 16 题成功。SFT 的子目标完成率反而更高，需要把订单终局和局部工具行为分开评价。正式 IID / OOD 未运行。AIME 固定 4096 上限，五模型共 150 条输出中 131 条触顶，最高仅 4/30。
+开发集 36 题，Base 26 题成功、SFT 16 题成功。SFT 的子目标完成率反而更高，需要把订单终局和局部工具行为分开评价。正式 96 题 IID 上 SFT 57 题成功，两组 RL 均 59 题成功。96 题 OOD 上四组均未成功。AIME 固定 4096 上限，五模型共 150 条输出中 131 条触顶，最高仅 4/30。
 
 ### 只读核验与复现
 
@@ -123,3 +123,25 @@ bash scripts/v2_budget.sh E5 preview
 ~~~
 
 图表与派生表重建命令为 python -m evaluation.v2_diagnose、python -m evaluation.v2_compare、python -m evaluation.v2_dev_report，在独立副本运行以保留历史。任务生成入口 python -m src.v2.tasks 仅用于全新 data/v2 目录。多轮校准脚本 scripts/v2_calibration.sh 和 AIME 脚本 scripts/v2_aime.sh 分别需要现有模型及原始数据，使用空白输出目录。正式队列 scripts/v2_queue.sh 默认禁止训练。运行开销、阶段门禁和归档候选见资源说明。
+
+### V2 正式对照
+
+|方法|更新步|全部响应 token|非零梯度步|GSM8K / MATH-500 贪心|
+|---|---:|---:|---:|---|
+|E1|100|4,058,737|54|88.5% / 70%|
+|E2|100|12,970,787|100|88.5% / 68.5%|
+|E3|100|13,064,851|100|89% / 71.5%|
+|E4|32|4,200,321|32|88% / 68.5%|
+|E5|39|4,178,386|39|89% / 67.5%|
+
+E4/E5 在首次完整更新边界分别超出目标 3.49% 和 2.95%。响应 token 预算近似相同，更新成本和实际 FLOPs 仍可不同。未发现稳定的数学泛化收益。
+
+![预算与准确率](docs/figures/v2/endpoints.png)
+
+![正式 Agent 评测](docs/figures/v2/agent_official.png)
+
+A3 与 A4 相对 SFT 的 IID 成功率差均为 +2.08 个百分点，配对 95% 区间跨零。OOD 四组 384 条轨迹均在第二轮提交多个调用，严格协议一次只接受一个。恢复机会为零时按缺失解读。测试后未调参。
+
+[最终验收](FINAL_REPORT_V2.md) · [第三方源码固定版本](docs/THIRD_PARTY.md) · [正式训练与资源](docs/V2_RESOURCES.md) · [聚合结果](docs/results_v2/)
+
+原始数据和权重保留在服务器，Git 只跟踪源码、文档、图表和聚合表。现有运行可在项目根目录用 python -m evaluation.v2_warehouse_audit 核查参考路径，用 python scripts/check_index.py 核查 Git 索引。新副本的训练需先恢复依赖、预处理数据、V1 日志和模型，使用独立输出目录。主队列负责训练与模型评测，Agent 合并使用 scripts/v2_export.sh，轨迹重放使用 evaluation.v2_agent_results，最终核验使用 scripts/v2_final_check.sh 并指定未使用的输出名。

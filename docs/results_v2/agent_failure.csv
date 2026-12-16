@@ -1,0 +1,9 @@
+split,arm,budget,missing_reservation,success,truncated,wrong_total
+iid,A1,8,14,57,13,4
+iid,A2,5,1,57,0,33
+iid,A3,0,4,59,0,33
+iid,A4,0,4,59,0,33
+ood,A1,46,50,0,0,0
+ood,A2,69,27,0,0,0
+ood,A3,67,29,0,0,0
+ood,A4,66,30,0,0,0

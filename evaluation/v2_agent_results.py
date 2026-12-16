@@ -56,7 +56,9 @@ def main():
                 nonzero=sum(s['grad']>0 for s in steps),seconds=sum(s['seconds'] for s in steps),
                 peak=max(s['peak'] for s in steps)/2**30,generated=summary['tokens'],
                 success=np.mean([r['metrics']['success'] for r in rows])))
-    pd.DataFrame(train).to_csv(ROOT/'agent_training.csv',index=False)
+    if (ROOT/'agent_training.csv').exists():
+        pd.testing.assert_frame_equal(pd.DataFrame(train),pd.read_csv(ROOT/'agent_training.csv'))
+    else: pd.DataFrame(train).to_csv(ROOT/'agent_training.csv',index=False)
     stats=[]; contrasts=[]; cases=[]
     for split in ['iid','ood']:
         test=load(split)
@@ -70,7 +72,7 @@ def main():
                 check(r,t,tok,cfg)
                 cases.append(dict(split=split,arm=arm,line=line,seed=t['seed'],level=t['level'],reason=cause(r),**r['metrics']))
             report=summarize(rows)
-            pd.testing.assert_frame_equal(report,pd.read_csv(folder/'summary.csv'))
+            pd.testing.assert_frame_equal(report.astype({'recovery':'float64'}),pd.read_csv(folder/'summary.csv'))
             stats.append(report.assign(arm=arm,split=split))
             results[arm]=np.array([r['metrics']['success'] for r in rows])
         for ref,arm in [('A1','A2'),('A2','A3'),('A2','A4'),('A3','A4')]:
